@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, AlertCircle, Clock, Download, ExternalLink } from "lucide-react";
-import { CitationTextRenderer } from "@/components/citation-text-renderer";
 import { ActivityFeed } from "@/components/reports/activity-feed";
 import { ErrorNote } from "@/components/reports/error-note";
 import { AuthModal } from "@/components/auth/auth-modal";
@@ -12,6 +12,13 @@ import { isTerminal } from "@/lib/reports";
 import { buildCitationMapFromSources, extractMarkdownLinkCitations } from "@/lib/citation-utils";
 import { ChartGallery, DeliverablesList } from "@/components/reports/report-artifacts";
 import { markSeen } from "@/lib/report-notify";
+
+// The markdown/KaTeX renderer is heavy; load it only once a report is on screen.
+const loadCitationTextRenderer = () =>
+  import("@/components/citation-text-renderer").then((m) => m.CitationTextRenderer);
+const CitationTextRenderer = dynamic(loadCitationTextRenderer, {
+  loading: () => <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />,
+});
 
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -58,6 +65,11 @@ function ProgressBar({ value, max }: { value: number; max: number }) {
 export function ReportView({ reportId }: { reportId: string }) {
   const [downloading, setDownloading] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+
+  // Fetch the renderer chunk alongside the report data rather than after it.
+  useEffect(() => {
+    void loadCitationTextRenderer();
+  }, []);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["report", reportId],

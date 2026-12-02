@@ -20,7 +20,7 @@ import { DOMAINS, MODES } from "@/lib/domains";
 import type { WorkflowDTO, WorkflowVariable } from "@/lib/workflow-types";
 import { apiListWorkflows } from "@/lib/workflow-client";
 import { apiCreateReport } from "@/lib/report-client";
-import { getExample } from "@/lib/example-reports/registry";
+import { getExampleSummary } from "@/lib/example-reports/summaries";
 import { ExampleReportDrawer } from "@/components/reports/example-report-drawer";
 import { ErrorNote } from "@/components/reports/error-note";
 import { AuthModal } from "@/components/auth/auth-modal";
@@ -154,7 +154,7 @@ export function WorkflowBrowser({
     }
   }, [pendingSlug, workflows]);
 
-  const example = domain !== "popular" ? getExample(domain) : null;
+  const example = domain !== "popular" ? getExampleSummary(domain) : null;
 
   return (
     <div>

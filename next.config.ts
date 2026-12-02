@@ -2,17 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Pin the workspace root so a lockfile in a parent directory is never picked up.
+  turbopack: {
+    root: __dirname,
+  },
+  experimental: {
+    // Builds restored from a previous .next/cache have shipped stale compiled CSS,
+    // so build-time filesystem caching stays off. Dev caching is unaffected.
+    turbopackFileSystemCacheForBuild: false,
+  },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-      {
-        protocol: 'http',
-        hostname: '**',
-      },
-    ],
     // Don't optimize external favicon URLs
     unoptimized: process.env.NODE_ENV === 'development',
   },

@@ -126,5 +126,22 @@ while (SEEDS.some((s) => s.taskId && !s.done && !s.failed) && Date.now() - start
   if (SEEDS.some((s) => s.taskId && !s.done && !s.failed)) await new Promise((r) => setTimeout(r, 12000));
 }
 
+// 3. Rebuild the lightweight card metadata so listing examples doesn't ship
+//    every full report body to the client.
+const summaries = SEEDS.flatMap((s) => {
+  const file = path.join(OUT_DIR, `${s.domainId}.json`);
+  if (!fs.existsSync(file)) return [];
+  const e = JSON.parse(fs.readFileSync(file, "utf8"));
+  return [{
+    domainId: e.domainId,
+    workflow_slug: e.workflow_slug,
+    title: e.title,
+    subject: e.subject,
+    sources_count: e.sources_count,
+    ready: typeof e.output === "string" && e.output.length > 0,
+  }];
+});
+fs.writeFileSync(path.join(OUT_DIR, "summaries.json"), JSON.stringify(summaries, null, 2) + "\n");
+
 const done = SEEDS.filter((s) => s.done).length;
 console.log(`\nDONE: ${done}/${SEEDS.length} seeds written. Failed: ${SEEDS.filter(s=>s.failed).map(s=>s.domainId).join(", ") || "none"}`);

@@ -1,9 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Maximize2 } from "lucide-react";
+import { Loader2, Maximize2 } from "lucide-react";
 import { SlideOver } from "@/components/reports/slide-over";
-import { ExampleReportView } from "@/components/reports/example-report-view";
+
+// Holds every full example report plus the markdown renderer; load on open.
+const ExampleReportView = dynamic(
+  () => import("@/components/reports/example-report-view").then((m) => m.ExampleReportView),
+  { loading: () => <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> },
+);
 
 /** Right slide-in panel for a seeded example report. */
 export function ExampleReportDrawer({

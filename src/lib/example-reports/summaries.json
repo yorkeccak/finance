@@ -1,0 +1,34 @@
+[
+  {
+    "domainId": "investment-banking",
+    "workflow_slug": "ib-company-profile",
+    "title": "NVIDIA — Company Profile",
+    "subject": "NVIDIA (NVDA)",
+    "sources_count": 70,
+    "ready": true
+  },
+  {
+    "domainId": "private-equity",
+    "workflow_slug": "pe-investment-memo",
+    "title": "Stripe — Investment Committee Memo",
+    "subject": "Stripe",
+    "sources_count": 157,
+    "ready": true
+  },
+  {
+    "domainId": "hedge-funds",
+    "workflow_slug": "hf-long-thesis",
+    "title": "Costco — Long Thesis",
+    "subject": "Costco (COST)",
+    "sources_count": 100,
+    "ready": true
+  },
+  {
+    "domainId": "sales-intelligence",
+    "workflow_slug": "sales-account-briefing",
+    "title": "JPMorgan Chase — Account Briefing",
+    "subject": "JPMorgan Chase",
+    "sources_count": 36,
+    "ready": true
+  }
+]

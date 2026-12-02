@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { DOMAINS, FINANCE_VERTICALS } from "@/lib/domains";
-import { getExample, isExampleReady } from "@/lib/example-reports/registry";
+import { getExampleSummary, type ExampleSummary } from "@/lib/example-reports/summaries";
 import { ExampleReportDrawer } from "@/components/reports/example-report-drawer";
 
 /** One glyph per domain — matches the reports browser, stays monochrome. */
@@ -38,7 +38,9 @@ export function HomeWorkflows() {
   const router = useRouter();
   const [openExampleDomain, setOpenExampleDomain] = useState<string | null>(null);
 
-  const examples = FINANCE_VERTICALS.map((v) => getExample(v)).filter(isExampleReady);
+  const examples = FINANCE_VERTICALS.map(getExampleSummary).filter(
+    (e): e is ExampleSummary => !!e?.ready,
+  );
   if (examples.length === 0) return null;
 
   return (

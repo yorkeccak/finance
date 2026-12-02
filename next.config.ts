@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: false,
   },
   images: {
+    // Local images with a query string must be allowed explicitly; the
+    // workflow card artwork is cache-busted with ?v=2.
+    localPatterns: [
+      { pathname: '/**', search: '' },
+      { pathname: '/assets/workflows/**', search: '?v=2' },
+    ],
     // Don't optimize external favicon URLs
     unoptimized: process.env.NODE_ENV === 'development',
   },

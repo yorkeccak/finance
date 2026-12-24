@@ -10,10 +10,13 @@ import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PostHogProvider } from "@/components/posthog-provider";
 import { logEnvironmentStatus } from "@/lib/env-validation";
-import { LocalModelStatus } from "@/components/local-model-status";
+import { LocalModelStatus } from "@/components/local-model-status-gate";
 import { MigrationBanner } from "@/components/migration-banner";
 import { ResearchNotifications } from "@/components/research-notifications";
 import { HeroSplash } from "@/components/hero-splash";
+import { MotionProvider } from "@/components/motion-provider";
+import { BOOT_SCRIPT } from "@/lib/boot-script";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,6 +25,7 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false, // only used in code and reports, never on the first screen
 });
 
 export const metadata: Metadata = {
@@ -92,9 +96,9 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/valyu.png", type: "image/png", sizes: "192x192" },
+      { url: "/valyu-icon.png", type: "image/png", sizes: "192x108" },
     ],
-    apple: [{ url: "/valyu.png", sizes: "180x180" }],
+    apple: [{ url: "/valyu-icon.png", sizes: "192x108" }],
     shortcut: "/favicon.ico",
   },
   manifest: "/manifest.json",
@@ -147,6 +151,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -165,13 +170,15 @@ export default function RootLayout({
             <AuthInitializer>
               <PostHogProvider>
                 <OllamaProvider>
-                  <MissingKeysDialog />
-                  <LocalModelStatus />
-                  <MigrationBanner />
-                  <ResearchNotifications />
-                  <HeroSplash />
-                  {children}
-                  <Analytics />
+                  <MotionProvider>
+                    <MissingKeysDialog />
+                    <LocalModelStatus />
+                    <MigrationBanner />
+                    <ResearchNotifications />
+                    <HeroSplash />
+                    {children}
+                    <Analytics />
+                  </MotionProvider>
                 </OllamaProvider>
               </PostHogProvider>
             </AuthInitializer>

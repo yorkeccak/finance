@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as m from "framer-motion/m";
 import { X } from "lucide-react";
 
 /**
@@ -37,7 +38,7 @@ export function SlideOver({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50">
-          <motion.div
+          <m.div
             className="absolute inset-0 bg-foreground/30 backdrop-blur-[1px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -45,7 +46,7 @@ export function SlideOver({
             transition={{ duration: 0.2 }}
             onClick={onClose}
           />
-          <motion.div
+          <m.div
             className="absolute right-0 top-0 h-full w-full max-w-3xl bg-background shadow-2xl flex flex-col"
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -65,7 +66,7 @@ export function SlideOver({
             <div className="flex-1 overflow-y-auto">
               <div className="px-5 md:px-8 py-6">{children}</div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>

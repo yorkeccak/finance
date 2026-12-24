@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import Image from 'next/image';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/lib/stores/use-auth-store';
@@ -26,9 +27,7 @@ import { Button } from '@/components/ui/button';
 import { apiListReports, apiReportHistory, apiDeleteReport } from '@/lib/report-client';
 import { unseenCompletedCount } from '@/lib/report-notify';
 import { isTerminal, type ReportDTO } from '@/lib/reports';
-import { SettingsModal } from '@/components/user/settings-modal';
-import { EnterpriseContactModal } from '@/components/enterprise/enterprise-contact-modal';
-import { AuthModal } from '@/components/auth/auth-modal';
+import { AuthModal, EnterpriseContactModal, SettingsModal } from '@/components/lazy-dialogs';
 
 interface SidebarProps {
   currentSessionId?: string;
@@ -298,7 +297,7 @@ export function Sidebar({
           ) : (
             <button
               onClick={() => setShowAuthModal(true)}
-              className="px-3 py-1.5 text-sm font-medium text-background bg-foreground hover:bg-foreground/90 rounded-lg transition-colors"
+              className="signed-out-only px-3 py-1.5 text-sm font-medium text-background bg-foreground hover:bg-foreground/90 rounded-lg transition-colors"
             >
               Log in
             </button>
@@ -311,7 +310,7 @@ export function Sidebar({
         {showMobileDrawer && (
           <>
             {/* Backdrop */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -323,7 +322,7 @@ export function Sidebar({
             />
 
             {/* Drawer */}
-            <motion.div
+            <m.div
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
@@ -479,14 +478,14 @@ export function Sidebar({
                   </div>
                 </>
               )}
-            </motion.div>
+            </m.div>
           </>
         )}
       </AnimatePresence>
 
       {/* ==================== DESKTOP: Chevron Toggle Button ==================== */}
       {!isOpen && (
-        <motion.button
+        <m.button
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           onClick={toggleSidebar}
@@ -506,13 +505,13 @@ export function Sidebar({
               d="M9 5l7 7-7 7"
             />
           </svg>
-        </motion.button>
+        </m.button>
       )}
 
       {/* ==================== DESKTOP: macOS Dock-Style Navigation ==================== */}
-      <AnimatePresence>
+      <AnimatePresence initial={false}>
         {isOpen && (
-          <motion.div
+          <m.div
             initial={{ x: -100, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -100, opacity: 0 }}
@@ -709,7 +708,7 @@ export function Sidebar({
 
               {/* Log In Button for unauthenticated users */}
               {!user && (
-                <div className="relative group/tooltip">
+                <div className="signed-out-only relative group/tooltip">
                   <button
                     onClick={() => {
                       setShowAuthModal(true);
@@ -754,7 +753,7 @@ export function Sidebar({
                           className="fixed inset-0 z-40"
                           onClick={() => setShowProfileMenu(false)}
                         />
-                        <motion.div
+                        <m.div
                           initial={{ opacity: 0, x: -10, scale: 0.95 }}
                           animate={{ opacity: 1, x: 0, scale: 1 }}
                           exit={{ opacity: 0, x: -10, scale: 0.95 }}
@@ -786,7 +785,7 @@ export function Sidebar({
                           <LogOut className="h-4 w-4" />
                           <span className="font-medium">Sign out</span>
                         </button>
-                      </motion.div>
+                      </m.div>
                       </>
                     )}
                   </AnimatePresence>
@@ -823,7 +822,7 @@ export function Sidebar({
                 </>
               )}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -832,7 +831,7 @@ export function Sidebar({
         {showHistory && user && (
           <>
             {/* Backdrop */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -841,7 +840,7 @@ export function Sidebar({
             />
 
             {/* Panel */}
-            <motion.div
+            <m.div
               initial={{ x: -280 }}
               animate={{ x: 0 }}
               exit={{ x: -280 }}
@@ -853,7 +852,7 @@ export function Sidebar({
               className="fixed left-20 top-4 bottom-4 w-64 bg-card rounded-3xl z-50 shadow-xl ml-2 hidden md:flex flex-col border border-border"
             >
               <HistoryList onClose={() => setShowHistory(false)} />
-            </motion.div>
+            </m.div>
           </>
         )}
       </AnimatePresence>

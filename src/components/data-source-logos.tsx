@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import Image from "next/image";
 
@@ -414,12 +413,7 @@ const DataSourceLogos = () => {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      <motion.div
-        className="flex gap-12"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1, duration: 0.5 }}
-      >
+      <div className="flex gap-12">
         <div
           className="flex gap-12 flex-shrink-0 w-max"
           style={{
@@ -431,23 +425,18 @@ const DataSourceLogos = () => {
             const isHovered = hoveredIndex === index;
 
             return (
-              <motion.div
+              <div
                 key={`${logo.name}-${index}`}
-                className="relative flex-shrink-0"
+                className={`relative flex-shrink-0 transition-transform duration-300 ${isHovered ? 'scale-130' : ''}`}
                 onMouseEnter={() => setHoveredIndex(index)}
                 onMouseLeave={() => setHoveredIndex(null)}
-                animate={{
-                  scale: isHovered ? 1.3 : 1,
-                }}
-                transition={{
-                  scale: { duration: 0.3 }
-                }}
               >
                 <div className="relative w-16 h-16">
                   <Image
                     src={logo.src}
                     alt={logo.name}
                     fill
+                    sizes="84px"
                     className="object-contain transition-all duration-500"
                     style={{
                       filter: isHovered
@@ -458,11 +447,11 @@ const DataSourceLogos = () => {
                     }}
                   />
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
-      </motion.div>
+      </div>
 
       {/* Gradient edges for infinite scroll effect */}
       <div className="absolute top-0 left-0 h-full w-32 bg-gradient-to-r from-background to-transparent pointer-events-none" />

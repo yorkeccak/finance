@@ -35,6 +35,7 @@ Run these scripts in order in your Supabase SQL Editor:
 ### policies.sql
 - Enables Row Level Security (RLS)
 - Creates policies so users can only access their own data
+- Rows in `users` are read-only for signed-in users; only the server (service role key) writes them
 - Ensures data privacy and security
 
 ### triggers.sql

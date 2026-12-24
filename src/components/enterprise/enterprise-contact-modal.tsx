@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -137,7 +138,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
 
         <AnimatePresence mode="wait">
           {submitSuccess ? (
-            <motion.div
+            <m.div
               key="success"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -153,9 +154,9 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
               <p className="text-sm text-muted-foreground text-center">
                 {bookedCall ? "Booking call with Hendrik" : "We'll be in touch soon"}
               </p>
-            </motion.div>
+            </m.div>
           ) : (
-            <motion.div
+            <m.div
               key="form"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -340,7 +341,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
                   </Button>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </DialogContent>

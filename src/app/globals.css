@@ -287,3 +287,51 @@
   from { transform: translateX(0); }
   to { transform: translateX(-33.3333%); }
 }
+
+/* First-visit intro (hero-splash.tsx). */
+.hero-splash {
+  animation: hero-splash-out 0.8s cubic-bezier(0.22, 1, 0.36, 1) 2.4s forwards;
+}
+.hero-splash[data-dismissed] {
+  animation: hero-splash-dismiss 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+html.hero-seen .hero-splash {
+  display: none;
+}
+.hero-splash-art {
+  animation: hero-splash-rise-16 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+.hero-splash-title {
+  animation: hero-splash-rise-10 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+.hero-splash-tagline {
+  animation: hero-splash-rise-10 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+@keyframes hero-splash-out {
+  to { opacity: 0; filter: blur(8px); visibility: hidden; }
+}
+@keyframes hero-splash-dismiss {
+  to { opacity: 0; filter: blur(8px); visibility: hidden; }
+}
+@keyframes hero-splash-rise-16 {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes hero-splash-rise-10 {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes hero-splash-fade {
+    to { opacity: 0; visibility: hidden; }
+  }
+  .hero-splash { animation: hero-splash-fade 0.25s 2.4s forwards; }
+  .hero-splash[data-dismissed] { animation: hero-splash-dismiss 0.25s forwards; }
+  .hero-splash-art,
+  .hero-splash-title,
+  .hero-splash-tagline { animation: none; }
+}
+
+/* Held back by the boot script until the client knows what to show. */
+html.boot-session .signed-out-only,
+html.boot-research .main-content-shell {
+  visibility: hidden;
+}

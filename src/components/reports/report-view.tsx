@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Loader2, AlertCircle, Clock, Download, ExternalLink } from "lucide-react";
 import { ActivityFeed } from "@/components/reports/activity-feed";
 import { ErrorNote } from "@/components/reports/error-note";
-import { AuthModal } from "@/components/auth/auth-modal";
+import { AuthModal } from "@/components/lazy-dialogs";
 import { apiSyncReport, apiDownloadReportPdf } from "@/lib/report-client";
 import { isTerminal } from "@/lib/reports";
 import { buildCitationMapFromSources, extractMarkdownLinkCitations } from "@/lib/citation-utils";

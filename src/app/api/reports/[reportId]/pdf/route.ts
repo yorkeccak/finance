@@ -75,6 +75,13 @@ export async function POST(
 
     const page = await browser.newPage();
     await page.emulateMediaType("print");
+    // The template embeds everything it shows, so nothing is loaded or run
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on("request", (request) => {
+      const action = request.url().startsWith("data:") ? request.continue() : request.abort();
+      action.catch(() => {});
+    });
     await page.setContent(html, { waitUntil: "networkidle0" });
     await new Promise((r) => setTimeout(r, 1000));
 

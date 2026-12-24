@@ -61,7 +61,11 @@ export function convertMarkdownToHtml(markdown: string): string {
   html = html.replace(/_(.+?)_/g, '<em>$1</em>');
 
   // Step 4: Convert links [text](url)
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, text: string, target: string) => {
+    const url = target.trim().split(/\s/)[0].replace(/"/g, '&quot;');
+    if (!/^https?:\/\//i.test(url)) return text;
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+  });
 
   // Step 5: Convert citations to styled links
   // [1,2,3] or [1][2][3] → clickable citation badges
@@ -221,6 +225,20 @@ function escapeHtml(text: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+// Stands in for an escaped "<" until conversion is done, so code blocks,
+// which are escaped during conversion, are not escaped twice.
+const ESCAPED_LT = '\uE000';
+const PLAIN_TAGS =
+  'math|br|hr|sup|sub|b|strong|i|em|u|s|small|p|div|span|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|code|pre|h[1-6]';
+
+/**
+ * Keep simple formatting tags that carry no attributes. Any other tag in the
+ * report text is shown as text.
+ */
+function escapeReportTags(markdown: string): string {
+  return markdown.replace(new RegExp(`<(?!/?(?:${PLAIN_TAGS})\\s*/?>)`, 'gi'), ESCAPED_LT);
 }
 
 /**
@@ -713,12 +731,12 @@ export function buildPdfHtmlTemplate(options: {
   const { title, content, citations, logoDataUrl, chartImages = new Map(), csvMarkdown = new Map(), processingTimeMs } = options;
 
   // Replace chart placeholders with base64 images or placeholders
-  let processedContent = content;
+  let processedContent = escapeReportTags(content);
 
   // First, replace CSV placeholders with markdown tables
   for (const [csvId, markdownTable] of csvMarkdown.entries()) {
     const placeholder = `__CSV_${csvId}__`;
-    processedContent = processedContent.replace(new RegExp(placeholder, 'g'), markdownTable);
+    processedContent = processedContent.replace(new RegExp(placeholder, 'g'), escapeReportTags(markdownTable));
   }
 
   // Then replace any chart placeholders that have images
@@ -751,7 +769,7 @@ export function buildPdfHtmlTemplate(options: {
   processedContent = convertMarkdownTables(processedContent);
 
   // Convert markdown to HTML
-  const htmlContent = convertMarkdownToHtml(processedContent);
+  const htmlContent = convertMarkdownToHtml(processedContent).replaceAll(ESCAPED_LT, '&lt;');
 
   // Generate references
   const referencesHtml = citations.length > 0 ? generateReferencesSection(citations) : '';

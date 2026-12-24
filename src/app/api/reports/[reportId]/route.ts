@@ -17,14 +17,17 @@ const tokenFromRequest = async (req: Request): Promise<string | undefined> => {
   return body?.valyuAccessToken;
 };
 
-/** GET /api/reports/[reportId] - read the task status as a report. */
+/**
+ * GET /api/reports/[reportId] - read the task status as a report.
+ * Send the Valyu access token as `Authorization: Bearer <token>`.
+ */
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ reportId: string }> },
 ) {
   try {
     const { reportId } = await params;
-    const valyuAccessToken = new URL(req.url).searchParams.get("valyuAccessToken") ?? undefined;
+    const valyuAccessToken = req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
 
     if (!isSelfHostedMode() && !valyuAccessToken) {
       return json({ error: "AUTH_REQUIRED", message: "Sign in with Valyu." }, 401);

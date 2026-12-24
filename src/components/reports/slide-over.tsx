@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence } from "framer-motion";
 import * as m from "framer-motion/m";
 import { X } from "lucide-react";
@@ -34,7 +35,11 @@ export function SlideOver({
     };
   }, [open, onClose]);
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  // Placed at the end of the body so the panel covers the top bar, while
+  // dialogs opened from it still appear above it.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-50">
@@ -69,6 +74,7 @@ export function SlideOver({
           </m.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

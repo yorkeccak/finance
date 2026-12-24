@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useAuthStore } from '@/lib/stores/use-auth-store';
-import posthog from 'posthog-js';
+import { withPostHog } from '@/lib/posthog';
 
 export function PostHogProvider({ children }: { children: React.ReactNode }) {
   const user = useAuthStore((state) => state.user);
@@ -10,12 +10,10 @@ export function PostHogProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (user) {
       // Identify user when logged in
-      posthog.identify(user.id, {
-        email: user.email,
-      });
+      withPostHog((posthog) => posthog.identify(user.id, { email: user.email }));
     } else {
       // Reset when logged out
-      posthog.reset();
+      withPostHog((posthog) => posthog.reset());
     }
   }, [user]);
 

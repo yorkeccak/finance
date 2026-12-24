@@ -23,7 +23,7 @@ import { apiCreateReport } from "@/lib/report-client";
 import { getExampleSummary } from "@/lib/example-reports/summaries";
 import { ExampleReportDrawer } from "@/components/reports/example-report-drawer";
 import { ErrorNote } from "@/components/reports/error-note";
-import { AuthModal } from "@/components/auth/auth-modal";
+import { AuthModal } from "@/components/lazy-dialogs";
 import { iconForVertical, verticalForSlug } from "@/lib/domain-icons";
 
 /** True when an error message looks like a lapsed/absent session rather than a

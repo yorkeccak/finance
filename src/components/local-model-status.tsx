@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as m from "framer-motion/m";
 import { Minimize2, ChevronDown, ChevronUp, Check, Wrench, Brain } from "lucide-react";
 import Image from "next/image";
 import { useLocalProvider, type LocalProvider } from "@/lib/ollama-context";
@@ -162,7 +163,7 @@ export function LocalModelStatus() {
     <>
       {/* Minimized button - ALWAYS show BOTH provider icons */}
       {isMinimized && (
-        <motion.button
+        <m.button
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
@@ -212,13 +213,13 @@ export function LocalModelStatus() {
               )}
             </div>
           </div>
-        </motion.button>
+        </m.button>
       )}
 
       {/* Full popup */}
       <AnimatePresence>
         {!isMinimized && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
@@ -367,7 +368,7 @@ export function LocalModelStatus() {
 
                     <AnimatePresence>
                       {isExpanded && (
-                        <motion.div
+                        <m.div
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
@@ -445,14 +446,14 @@ export function LocalModelStatus() {
                               );
                             })}
                           </div>
-                        </motion.div>
+                        </m.div>
                       )}
                     </AnimatePresence>
                   </div>
                 </>
               )}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

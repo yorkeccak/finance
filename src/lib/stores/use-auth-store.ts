@@ -2,7 +2,6 @@
 
 import { create } from 'zustand';
 import { track } from '@vercel/analytics';
-import { createClient } from '@/utils/supabase/client-wrapper';
 import { buildAuthorizationUrl, refreshAccessToken, OAuthError } from '@/lib/valyu-oauth';
 import type { User, Session } from '@supabase/supabase-js';
 
@@ -79,6 +78,10 @@ interface AuthActions {
   setLoading: (loading: boolean) => void;
 }
 
+// The auth client is only needed for a session or a sign-in, so it loads on demand.
+const createClient = () =>
+  import('@/utils/supabase/client-wrapper').then((mod) => mod.createClient());
+
 type AuthStore = AuthState & AuthActions;
 
 const initialState: AuthState = {
@@ -145,14 +148,18 @@ function clearValyuTokens(): void {
   }
 }
 
+// Guards initialize() while the auth client is loading.
+let initializing = false;
+
 export const useAuthStore = create<AuthStore>()((set, get) => ({
   ...initialState,
 
   initialize: async () => {
-    if (get().initialized) return;
+    if (get().initialized || initializing) return;
+    initializing = true;
 
     try {
-      const supabase = createClient();
+      const supabase = await createClient();
       const { data: { session }, error } = await supabase.auth.getSession();
 
       if (error) {
@@ -222,7 +229,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
     try {
       set({ loading: true });
 
-      const supabase = createClient();
+      const supabase = await createClient();
 
       // Step 1: Call our server-side endpoint to create/find user and get a magic link token
       const sessionResponse = await fetch('/api/auth/valyu/session', {
@@ -309,7 +316,7 @@ export const useAuthStore = create<AuthStore>()((set, get) => ({
 
   signOut: async () => {
     try {
-      const supabase = createClient();
+      const supabase = await createClient();
       await supabase.auth.signOut();
 
       // Clear Valyu tokens

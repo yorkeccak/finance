@@ -2,29 +2,48 @@
 
 import { ResearchChat } from '@/components/research-chat';
 import { useState, useEffect, useCallback, Suspense } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import BottomBar from '@/components/bottom-bar';
 import Image from 'next/image';
 import { track } from '@vercel/analytics';
-import { createClient } from '@/utils/supabase/client';
-import { Button } from '@/components/ui/button';
 import {
   CheckCircle,
   AlertCircle,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AuthModal } from '@/components/auth/auth-modal';
+import { AuthModal } from '@/components/lazy-dialogs';
 import { useAuthStore } from '@/lib/stores/use-auth-store';
 import { Sidebar } from '@/components/sidebar';
 import { SignupPrompt } from '@/components/signup-prompt';
 import { EnterpriseBanner } from '@/components/enterprise/enterprise-banner';
 
-function HomeContent() {
-  const { user, loading } = useAuthStore();
+/**
+ * Reports the URL parameters after hydration. Kept apart from the page because
+ * useSearchParams would otherwise leave the whole page out of the static HTML.
+ */
+function UrlParams({ onChange }: { onChange: (params: URLSearchParams) => void }) {
+  const params = useSearchParams();
+  useEffect(() => {
+    onChange(new URLSearchParams(params.toString()));
+  }, [params, onChange]);
+  return null;
+}
+
+const NO_PARAMS = new URLSearchParams();
+
+function HomeContent({
+  searchParams,
+  openedOnRun,
+}: {
+  searchParams: URLSearchParams;
+  /** The page was opened from a ?research link. */
+  openedOnRun: boolean;
+}) {
+  const user = useAuthStore((state) => state.user);
   const queryClient = useQueryClient();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [hasMessages, setHasMessages] = useState(false);
   const [isHoveringTitle, setIsHoveringTitle] = useState(false);
   const [autoTiltTriggered, setAutoTiltTriggered] = useState(false);
@@ -32,7 +51,15 @@ function HomeContent() {
   
   // An active DeepResearch run (?research=<id>) takes over the main area; hide
   // the hero while it's showing.
-  const researchActive = !!searchParams.get('research');
+  const researchId = searchParams.get('research');
+  const researchActive = !!researchId;
+
+  // The boot script hides the hero for ?research links until the run can render.
+  useEffect(() => {
+    if (searchParams !== NO_PARAMS) {
+      document.documentElement.classList.remove('boot-research');
+    }
+  }, [searchParams]);
 
   // Get chatId from URL params
   const chatIdParam = searchParams.get('chatId');
@@ -95,6 +122,7 @@ function HomeContent() {
       // Call our checkout success API
       const processCheckout = async () => {
         try {
+          const { createClient } = await import('@/utils/supabase/client');
           const supabase = createClient();
           const { data: { session } } = await supabase.auth.getSession();
           
@@ -230,14 +258,6 @@ function HomeContent() {
     queryClient.invalidateQueries({ queryKey: ['sessions'] });
   }, [queryClient, updateUrlWithSession]);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-foreground"></div>
-      </div>
-    );
-  }
-
   return (
     <div className='min-h-screen bg-background flex overflow-x-hidden'>
       {/* Subtle skyline backdrop, anchored to the bottom of the viewport. */}
@@ -246,7 +266,7 @@ function HomeContent() {
           src="/assets/hero/hero-illustration-a.png"
           alt=""
           fill
-          priority
+          preload
           sizes="100vw"
           className="object-cover object-bottom opacity-[0.12] dark:opacity-[0.10] dark:invert dark:hue-rotate-180"
         />
@@ -260,7 +280,7 @@ function HomeContent() {
       {/* Notification Toast */}
       <AnimatePresence>
         {notification && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -50 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -50 }}
@@ -278,7 +298,7 @@ function HomeContent() {
               )}
               {notification.message}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -294,17 +314,18 @@ function HomeContent() {
       <div className={`main-content-shell relative z-10 flex-1 min-w-0 flex flex-col pt-14 md:pt-0 ${
         !hasMessages && !researchActive ? 'justify-center' : ''
       }`}>
-        {/* Header - Animate out when a research run is active */}
-        <AnimatePresence mode="wait">
+        {/* Header - Animate out when a research run is active. The key drops the
+            hidden static hero at once when the page opened on a run. */}
+        <AnimatePresence key={openedOnRun ? 'run' : 'home'} mode="wait" initial={false}>
             {!hasMessages && !researchActive && (
-              <motion.div
+              <m.div
                 className="text-center pt-0 md:pt-2 pb-3 md:pb-5 px-4 md:px-0"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20, transition: { duration: 0.3 } }}
                 transition={{ duration: 0.6, ease: "easeOut" }}
               >
-              <motion.div
+              <m.div
                 className="relative mb-8 inline-block"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -324,7 +345,7 @@ function HomeContent() {
                 }}
                 onClick={handleTitleClick}
               >
-                <motion.h1 
+                <m.h1 
                   className={`text-3xl sm:text-5xl font-light text-foreground tracking-tight relative z-10 ${
                     isMobile ? 'cursor-pointer' : 'cursor-default'
                   }`}
@@ -335,10 +356,10 @@ function HomeContent() {
                   transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
                 >
                   Finance
-                </motion.h1>
+                </m.h1>
                 
                 {/* "By Valyu" that slides out from under */}
-                <motion.div
+                <m.div
                   className="absolute -bottom-5 left-0 right-0 flex items-center justify-center gap-1"
                   initial={{ opacity: 0 }}
                   animate={{ 
@@ -358,11 +379,11 @@ function HomeContent() {
                     height={60}
                     className="h-4 opacity-80 dark:invert"
                   />
-                </motion.div>
+                </m.div>
                 
                 {/* Mobile tap hint */}
                 {isMobile && !isHoveringTitle && !hasMessages && (
-                  <motion.div
+                  <m.div
                     className="absolute -bottom-8 left-0 right-0 flex items-center justify-center"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
@@ -372,37 +393,32 @@ function HomeContent() {
                     <span className="text-xs text-muted-foreground">
                       Tap to reveal
                     </span>
-                  </motion.div>
+                  </m.div>
                 )}
 
                 {/* Hover area extender */}
                 <div className="absolute inset-0 -bottom-10" />
-              </motion.div>
-              <motion.p 
+              </m.div>
+              <m.p 
                 className="text-muted-foreground text-xs sm:text-sm max-w-xs sm:max-w-md mx-auto px-4 sm:px-0"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.6, ease: "easeOut" }}
               >
                 Real-time financial research with deep, cited analysis
-              </motion.p>
-            </motion.div>
+              </m.p>
+            </m.div>
           )}
         </AnimatePresence>
         
         {/* DeepResearch runner (replaces the old chat) */}
-        <motion.div
+        <div
           className={`px-0 md:px-4 overflow-x-hidden ${
             !hasMessages && !researchActive ? 'pb-4 md:pb-6' : 'flex-1 pb-16'
           }`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
         >
-          <Suspense fallback={<div className="text-center py-8">Loading...</div>}>
-            <ResearchChat />
-          </Suspense>
-        </motion.div>
+          <ResearchChat researchId={researchId} />
+        </div>
 
         <BottomBar />
       </div>
@@ -430,13 +446,20 @@ function HomeContent() {
 }
 
 export default function Home() {
+  const [url, setUrl] = useState({ params: NO_PARAMS, openedOnRun: false });
+  const handleParams = useCallback((params: URLSearchParams) => {
+    setUrl((prev) => ({
+      params,
+      openedOnRun: prev.params === NO_PARAMS ? params.has('research') : prev.openedOnRun,
+    }));
+  }, []);
+
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-foreground"></div>
-      </div>
-    }>
-      <HomeContent />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <UrlParams onChange={handleParams} />
+      </Suspense>
+      <HomeContent searchParams={url.params} openedOnRun={url.openedOnRun} />
+    </>
   );
 }

@@ -6,7 +6,6 @@
  *    VALYU_API_KEY.
  */
 
-import { createClient } from "@/utils/supabase/client";
 import { useAuthStore } from "@/lib/stores/use-auth-store";
 import type { ReportDTO } from "@/lib/reports";
 
@@ -14,6 +13,7 @@ export async function buildAuth(): Promise<{ headers: Record<string, string>; va
   const headers: Record<string, string> = {};
   let valyuAccessToken: string | undefined;
   try {
+    const { createClient } = await import("@/utils/supabase/client");
     const supabase = createClient();
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.access_token) headers.Authorization = `Bearer ${session.access_token}`;

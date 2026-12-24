@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Building2, X } from 'lucide-react';
-import { EnterpriseContactModal } from './enterprise-contact-modal';
+import { EnterpriseContactModal } from '@/components/lazy-dialogs';
 
 const DISMISSED_KEY = 'valyu.enterprise.dismissed.v1';
 

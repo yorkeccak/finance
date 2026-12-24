@@ -9,16 +9,29 @@ interface EnterpriseInquiryEmailProps {
   bookedCall: boolean;
 }
 
-export function EnterpriseInquiryEmail({
-  companyName,
-  companySize,
-  industry,
-  contactName,
-  contactEmail,
-  jobTitle,
-  useCase,
-  bookedCall
-}: EnterpriseInquiryEmailProps) {
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function EnterpriseInquiryEmail(props: EnterpriseInquiryEmailProps) {
+  const { bookedCall } = props;
+  const companyName = escapeHtml(props.companyName);
+  const companySize = escapeHtml(props.companySize ?? '');
+  const industry = escapeHtml(props.industry ?? '');
+  const contactName = escapeHtml(props.contactName);
+  const contactEmail = escapeHtml(props.contactEmail);
+  const jobTitle = escapeHtml(props.jobTitle);
+  const useCase = escapeHtml(props.useCase);
+  // Encoded so the address cannot add its own mailto parameters (?cc=, &body=)
+  const mailto = escapeHtml(
+    `mailto:${encodeURIComponent(props.contactEmail).replace(/%40/g, '@')}`
+  );
+
   return `
 <!DOCTYPE html>
 <html>
@@ -47,7 +60,7 @@ export function EnterpriseInquiryEmail({
     <div style="margin-bottom: 24px;">
       <p style="margin: 0 0 4px 0; font-size: 12px; font-weight: 500; color: #999999; text-transform: uppercase; letter-spacing: 0.5px;">Contact</p>
       <p style="margin: 0 0 2px 0; font-size: 16px; font-weight: 600; color: #000000;">${contactName}${jobTitle ? ' • ' + jobTitle : ''}</p>
-      <p style="margin: 0; font-size: 14px;"><a href="mailto:${contactEmail}" style="color: #000000; text-decoration: none;">${contactEmail}</a></p>
+      <p style="margin: 0; font-size: 14px;"><a href="${mailto}" style="color: #000000; text-decoration: none;">${contactEmail}</a></p>
     </div>
 
     <!-- Use Case -->
@@ -61,7 +74,7 @@ export function EnterpriseInquiryEmail({
 
     <!-- CTA -->
     <div>
-      <a href="mailto:${contactEmail}" style="display: inline-block; background-color: #000000; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-size: 14px; font-weight: 500; margin-right: 8px;">Reply</a>
+      <a href="${mailto}" style="display: inline-block; background-color: #000000; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-size: 14px; font-weight: 500; margin-right: 8px;">Reply</a>
       ${bookedCall ? `<a href="https://calendly.com/henk-valyu" style="display: inline-block; background-color: #ffffff; color: #000000; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-size: 14px; font-weight: 500; border: 1px solid #e5e7eb;">Calendly</a>` : ''}
     </div>
 

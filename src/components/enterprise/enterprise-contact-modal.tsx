@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { INQUIRY_MAX_LENGTH } from '@/lib/enterprise-inquiry-limits';
 import { Building2, Check, Loader2, ExternalLink } from 'lucide-react';
 
 interface EnterpriseContactModalProps {
@@ -36,6 +37,8 @@ const INDUSTRIES = [
   'Other'
 ];
 
+const SUBMIT_FAILED = 'Your enquiry could not be sent. Please try again.';
+
 export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModalProps) {
   const [formData, setFormData] = useState({
     companyName: '',
@@ -49,6 +52,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [bookedCall, setBookedCall] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData(prev => ({
@@ -76,6 +80,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
     if (!isFormValid()) return;
 
     setIsSubmitting(true);
+    setSubmitError('');
     setBookedCall(shouldBookCall);
 
     try {
@@ -111,8 +116,15 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
           setBookedCall(false);
           onClose();
         }, 3000);
+      } else if (response.status === 400) {
+        setSubmitError('Please check your details, including your email address, and try again.');
+      } else if (response.status === 429) {
+        setSubmitError('Too many enquiries. Please try again later.');
+      } else {
+        setSubmitError(SUBMIT_FAILED);
       }
-    } catch (error) {
+    } catch {
+      setSubmitError(SUBMIT_FAILED);
     } finally {
       setIsSubmitting(false);
     }
@@ -176,6 +188,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
                       type="text"
                       id="companyName"
                       name="companyName"
+                      maxLength={INQUIRY_MAX_LENGTH.companyName}
                       value={formData.companyName}
                       onChange={handleChange}
                       placeholder="Acme Corp"
@@ -230,6 +243,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
                       type="text"
                       id="contactName"
                       name="contactName"
+                      maxLength={INQUIRY_MAX_LENGTH.contactName}
                       value={formData.contactName}
                       onChange={handleChange}
                       placeholder="John Doe"
@@ -246,6 +260,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
                         type="email"
                         id="contactEmail"
                         name="contactEmail"
+                        maxLength={INQUIRY_MAX_LENGTH.contactEmail}
                         value={formData.contactEmail}
                         onChange={handleChange}
                         placeholder="john@acme.com"
@@ -261,6 +276,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
                         type="text"
                         id="jobTitle"
                         name="jobTitle"
+                        maxLength={INQUIRY_MAX_LENGTH.jobTitle}
                         value={formData.jobTitle}
                         onChange={handleChange}
                         placeholder="VP of Research"
@@ -278,6 +294,7 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
                   <Textarea
                     id="useCase"
                     name="useCase"
+                    maxLength={INQUIRY_MAX_LENGTH.useCase}
                     value={formData.useCase}
                     onChange={handleChange}
                     rows={4}
@@ -302,6 +319,11 @@ export function EnterpriseContactModal({ open, onClose }: EnterpriseContactModal
 
                 {/* Action Button */}
                 <div className="pt-2">
+                  {submitError && (
+                    <p role="alert" className="mb-3 text-sm text-destructive text-center">
+                      {submitError}
+                    </p>
+                  )}
                   <Button
                     onClick={() => handleSubmit(true)}
                     disabled={!isFormValid() || isSubmitting}

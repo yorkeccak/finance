@@ -28,7 +28,7 @@ export function getDevUser() {
   };
 }
 
-// Check if we're in self-hosted mode (defaults to true if not explicitly set to "valyu")
+// Self-hosted mode is on only when NEXT_PUBLIC_APP_MODE is "self-hosted"
 export function isSelfHostedMode(): boolean {
-  return process.env.NEXT_PUBLIC_APP_MODE !== "valyu";
+  return process.env.NEXT_PUBLIC_APP_MODE === "self-hosted";
 }

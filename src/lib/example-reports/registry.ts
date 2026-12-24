@@ -1,14 +1,9 @@
 /**
  * Seeded example reports — one flagship per domain. These are real, cached
  * Valyu workflow runs captured to static JSON (see scripts/gen-seeds.mjs) and
- * shipped in the bundle. They're the trust layer: users see output quality
+ * loaded on demand. They're the trust layer: users see output quality
  * before spending a credit.
  */
-
-import investmentBanking from "./investment-banking.json";
-import privateEquity from "./private-equity.json";
-import hedgeFunds from "./hedge-funds.json";
-import salesIntelligence from "./sales-intelligence.json";
 
 export interface ExampleReport {
   domainId: string;
@@ -23,20 +18,18 @@ export interface ExampleReport {
   task_id: string | null;
 }
 
-const ALL: ExampleReport[] = [
-  investmentBanking as ExampleReport,
-  privateEquity as ExampleReport,
-  hedgeFunds as ExampleReport,
-  salesIntelligence as ExampleReport,
-];
-
-const BY_DOMAIN: Record<string, ExampleReport> = Object.fromEntries(
-  ALL.map((e) => [e.domainId, e]),
-);
+// One chunk per report, so opening one never loads the others.
+const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
+  "investment-banking": () => import("./investment-banking.json"),
+  "private-equity": () => import("./private-equity.json"),
+  "hedge-funds": () => import("./hedge-funds.json"),
+  "sales-intelligence": () => import("./sales-intelligence.json"),
+};
 
 /** The example for a domain, or null. "Ready" = has captured output. */
-export function getExample(domainId: string): ExampleReport | null {
-  return BY_DOMAIN[domainId] ?? null;
+export async function loadExample(domainId: string): Promise<ExampleReport | null> {
+  if (!Object.hasOwn(LOADERS, domainId)) return null;
+  return (await LOADERS[domainId]()).default as ExampleReport;
 }
 
 export function isExampleReady(e: ExampleReport | null): e is ExampleReport {

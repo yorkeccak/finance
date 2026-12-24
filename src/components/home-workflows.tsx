@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   Landmark,
@@ -44,12 +43,7 @@ export function HomeWorkflows() {
   if (examples.length === 0) return null;
 
   return (
-    <motion.div
-      className="mt-5 text-left"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.9, duration: 0.5 }}
-    >
+    <div className="mt-5 text-left">
       {/* Header + domain lens pills on one row */}
       <div className="flex items-center justify-between gap-3 mb-2.5">
         <h3 className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap">
@@ -92,7 +86,7 @@ export function HomeWorkflows() {
                 alt=""
                 aria-hidden="true"
                 fill
-                sizes="(max-width: 640px) 50vw, 25vw"
+                sizes="(max-width: 640px) 50vw, 180px"
                 className="absolute inset-0 object-cover object-center opacity-[0.7] dark:opacity-40 transition-opacity duration-300 group-hover:opacity-90 dark:group-hover:opacity-55"
               />
               {/* Theme-aware scrim so lower text stays readable while the motif shows through */}
@@ -127,6 +121,6 @@ export function HomeWorkflows() {
           router.push(`/reports?workflow=${slug}`);
         }}
       />
-    </motion.div>
+    </div>
   );
 }

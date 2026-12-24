@@ -1,22 +1,26 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { Suspense, useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "framer-motion";
+import * as m from "framer-motion/m";
 import { ArrowRight, Loader2, Plus, Ban, Zap, BarChart3, Terminal, FileSpreadsheet, AlertCircle, X, ChevronDown } from "lucide-react";
 import { MODES } from "@/lib/domains";
 import { isTerminal } from "@/lib/reports";
 import { apiCreateResearch, apiSyncReport, apiCancelReport, apiSuggestDeliverables } from "@/lib/report-client";
 import type { DeliverableType, DeliverableItem } from "@/lib/report-client";
+import { lazyWhenIdle } from "@/lib/lazy-when-idle";
 import { requestNotifyPermission } from "@/lib/report-notify";
-import { ReportView } from "@/components/reports/report-view";
+import { ReportView } from "@/components/reports/lazy-report-view";
 import { ErrorNote } from "@/components/reports/error-note";
 import { HomeWorkflows } from "@/components/home-workflows";
-import { AuthModal } from "@/components/auth/auth-modal";
+import { AuthModal } from "@/components/lazy-dialogs";
 import DataSourceLogos from "@/components/data-source-logos";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const DeliverableFormatSelect = lazyWhenIdle(() =>
+  import("@/components/deliverable-format-select").then((mod) => mod.DeliverableFormatSelect),
+);
 
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -98,11 +102,9 @@ const LATE_SUGGEST_TIMEOUT_MS = 4000;
  * active run is tracked via `?research=<id>` so it survives navigation/reload
  * and is also resumable from /reports.
  */
-export function ResearchChat() {
+export function ResearchChat({ researchId }: { researchId: string | null }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const researchId = searchParams.get("research");
 
   if (researchId) {
     return <ResearchRun reportId={researchId} onNew={() => router.push("/")} />;
@@ -317,11 +319,7 @@ function ResearchInput({ onLaunched }: { onLaunched: (id: string) => void }) {
 
   return (
     <div className="w-full max-w-3xl mx-auto px-4 sm:px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.5 }}
-      >
+      <div>
         <div className="relative flex items-end">
           <textarea
             value={input}
@@ -451,33 +449,13 @@ function ResearchInput({ onLaunched }: { onLaunched: (id: string) => void }) {
             <div className="space-y-2">
               {tools.deliverables.map((d, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  <Select
-                    value={d.type}
-                    onValueChange={(v) => updateDeliverable(i, { type: v as DeliverableType })}
-                  >
-                    <SelectTrigger
-                      size="sm"
-                      aria-label="Deliverable format"
-                      className="shrink-0 w-[170px] bg-background text-[11px] font-medium"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DELIVERABLE_FORMATS.map((f) => (
-                        <SelectItem key={f.type} value={f.type} className="text-[11px]">
-                          <Image
-                            src={f.icon}
-                            alt=""
-                            width={16}
-                            height={16}
-                            unoptimized
-                            className="h-4 w-4 object-contain"
-                          />
-                          {f.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Suspense fallback={<div className="shrink-0 w-[170px] h-8" />}>
+                    <DeliverableFormatSelect
+                      value={d.type}
+                      onChange={(type) => updateDeliverable(i, { type })}
+                      formats={DELIVERABLE_FORMATS}
+                    />
+                  </Suspense>
                   <div className="relative flex-1 min-w-0">
                     <input
                       value={d.description}
@@ -523,7 +501,7 @@ function ResearchInput({ onLaunched }: { onLaunched: (id: string) => void }) {
         )}
 
         {error && <ErrorNote message={error} className="mt-2" />}
-      </motion.div>
+      </div>
 
       <div className="mt-10 sm:mt-12">
         <HomeWorkflows />
@@ -533,12 +511,7 @@ function ResearchInput({ onLaunched }: { onLaunched: (id: string) => void }) {
         <DataSourceLogos />
       </div>
 
-      <motion.div
-        className="flex items-center justify-center mt-6 sm:mt-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.1, duration: 0.5 }}
-      >
+      <div className="flex items-center justify-center mt-6 sm:mt-8">
         <span className="text-xs text-muted-foreground/60">Powered by</span>
         <a
           href="https://valyu.ai"
@@ -555,7 +528,7 @@ function ResearchInput({ onLaunched }: { onLaunched: (id: string) => void }) {
             className="h-4 opacity-60 hover:opacity-100 transition-opacity cursor-pointer dark:invert"
           />
         </a>
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -602,7 +575,7 @@ function ResearchRun({ reportId, onNew }: { reportId: string; onNew: () => void 
   const failed = report?.status === "failed" || report?.status === "cancelled";
 
   return (
-    <motion.div
+    <m.div
       className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-12 pb-24"
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
@@ -664,6 +637,6 @@ function ResearchRun({ reportId, onNew }: { reportId: string; onNew: () => void 
       <ReportView reportId={reportId} />
 
       <AuthModal open={showAuthModal} onClose={() => setShowAuthModal(false)} />
-    </motion.div>
+    </m.div>
   );
 }

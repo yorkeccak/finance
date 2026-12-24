@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Maximize2 } from "lucide-react";
 import { SlideOver } from "@/components/reports/slide-over";
-import { ReportView } from "@/components/reports/report-view";
+import { ReportView } from "@/components/reports/lazy-report-view";
 
 /** Right slide-in panel for reading a report without leaving the workspace. */
 export function ReportDrawer({

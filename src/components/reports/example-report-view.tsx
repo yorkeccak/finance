@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Sparkles, Clock, Loader2, ExternalLink } from "lucide-react";
 import { CitationTextRenderer } from "@/components/citation-text-renderer";
 import { extractMarkdownLinkCitations } from "@/lib/citation-utils";
-import { getExample, isExampleReady } from "@/lib/example-reports/registry";
+import { isExampleReady, type ExampleReport } from "@/lib/example-reports/registry";
 import { DOMAINS } from "@/lib/domains";
 
 /**
@@ -14,15 +14,14 @@ import { DOMAINS } from "@/lib/domains";
  * provided, opens the run panel in place (drawer); otherwise the CTA navigates.
  */
 export function ExampleReportView({
-  domainId,
+  example,
   onRun,
 }: {
-  domainId: string;
+  example: ExampleReport | null;
   onRun?: (workflowSlug: string) => void;
 }) {
   const router = useRouter();
-  const example = getExample(domainId);
-  const domain = DOMAINS.find((d) => d.id === domainId);
+  const domain = DOMAINS.find((d) => d.id === example?.domainId);
 
   // Examples embed source URLs inline as `[[n]](url)` markdown links; turn
   // those into favicon citation pills (and resolve bare `[n]` reuses too).
